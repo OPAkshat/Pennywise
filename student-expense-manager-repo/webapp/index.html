@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Expense Manager</title>
+  <style>
+    :root {
+      --sidebar-bg: #111827;
+      --sidebar-hover: #1e293b;
+      --sidebar-text: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --border: #e5eaf2;
+      --text: #0f172a;
+      --muted: #64748b;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+
+      --cat-food: #ef5350;
+      --cat-transport: #42a5f5;
+      --cat-study: #ffca28;
+      --cat-entertainment: #ab47bc;
+      --cat-shopping: #66bb6a;
+      --cat-others: #9e9e9e;
+      --cat-income: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 232px;
+      min-width: 232px;
+      background: var(--sidebar-bg);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 6px 10px 22px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--sidebar-text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--sidebar-hover);
+      color: #fff;
+    }
+
+    .nav-item.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 12px 10px 2px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 11.5px;
+      color: #64748b;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 26px 32px 36px;
+      max-width: 1360px;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      gap: 16px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .page-subtitle {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .date-badge {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #dbeafe, #93c5fd);
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #1e3a8a;
+      cursor: pointer;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .kpi-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-icon.green { background: #ecfdf5; color: #16a34a; }
+    .kpi-icon.red { background: #fef2f2; color: #ef4444; }
+    .kpi-icon.blue { background: #eff6ff; color: #2563eb; }
+    .kpi-icon.purple { background: #f5f3ff; color: #7c3aed; }
+
+    .kpi-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 2px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+
+    /* Dashboard 2-Column */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.38fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 8px 4px;
+    }
+
+    .donut-svg-box {
+      position: relative;
+      width: 196px;
+      height: 196px;
+      flex-shrink: 0;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .donut-total {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .donut-caption {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .donut-legend {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #334155;
+      font-weight: 500;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-pct {
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Tables */
+    .btn-link {
+      background: #eff6ff;
+      color: var(--primary);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-link:hover {
+      background: #dbeafe;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th.num, td.num {
+      text-align: right;
+    }
+
+    td {
+      padding: 11px 10px;
+      font-size: 13.5px;
+      color: #1e293b;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .pill-Food { background: #fee2e2; color: #dc2626; }
+    .pill-Transport { background: #dbeafe; color: #2563eb; }
+    .pill-Study { background: #fef3c7; color: #b45309; }
+    .pill-Entertainment { background: #f3e8ff; color: #9333ea; }
+    .pill-Shopping { background: #dcfce7; color: #15803d; }
+    .pill-Others { background: #f1f5f9; color: #475569; }
+    .pill-Income { background: #dcfce7; color: #16a34a; }
+
+    .amt-expense {
+      color: #dc2626;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .amt-income {
+      color: #16a34a;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Add Expense View */
+    .add-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d7dee9;
+      border-radius: 9px;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      padding: 9px 14px;
+      border: 1px solid #d7dee9;
+      border-radius: 9px;
+      background: #fff;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+    }
+
+    .btn-danger-sm {
+      padding: 4px 9px;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      background: #fff;
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger-sm:hover {
+      background: #fef2f2;
+    }
+
+    .alert {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: none;
+    }
+
+    .alert.show { display: block; }
+    .alert.success { background: #ecfdf5; color: #166534; border: 1px solid #bbf7d0; }
+    .alert.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+    /* Expense Categories Grid (Screenshot 2) */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .cat-tile {
+      border-radius: 12px;
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .cat-tile:hover {
+      transform: translateY(-2px);
+    }
+
+    .cat-tile.selected {
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.16);
+    }
+
+    .cat-tile span {
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .cat-tile.Food { background: #fef2f2; }
+    .cat-tile.Transport { background: #eff6ff; }
+    .cat-tile.Study { background: #fefce8; }
+    .cat-tile.Entertainment { background: #faf5ff; }
+    .cat-tile.Shopping { background: #f0fdf4; }
+    .cat-tile.Others { background: #f3f4f6; }
+
+    .cat-tile-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cat-tile.Food .cat-tile-icon { background: #fee2e2; color: #ef5350; }
+    .cat-tile.Transport .cat-tile-icon { background: #dbeafe; color: #3b82f6; }
+    .cat-tile.Study .cat-tile-icon { background: #fef08a; color: #ca8a04; }
+    .cat-tile.Entertainment .cat-tile-icon { background: #e9d5ff; color: #9333ea; }
+    .cat-tile.Shopping .cat-tile-icon { background: #dcfce7; color: #16a34a; }
+    .cat-tile.Others .cat-tile-icon { background: #e5e7eb; color: #64748b; }
+
+    /* Reports View (Screenshot 1) */
+    .reports-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .select-pill {
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .cat-bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-top: 6px;
+    }
+
+    .cat-bar-row {
+      display: grid;
+      grid-template-columns: 108px 74px 1fr 40px;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+
+    .cat-bar-name {
+      font-weight: 500;
+      color: #334155;
+    }
+
+    .cat-bar-amt {
+      font-weight: 700;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .cat-bar-track {
+      height: 11px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .cat-bar-pct {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .toolbar input,
+    .toolbar select {
+      padding: 8px 12px;
+      border: 1px solid #d7dee9;
+      border-radius: 8px;
+      font-size: 13.5px;
+      background: #fff;
+    }
+
+    /* Budget Progress */
+    .budget-progress-bar {
+      height: 16px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 14px 0 10px;
+    }
+
+    .budget-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .status-banner {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    .status-banner.ok {
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .status-banner.over {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .dash-grid, .add-grid, .reports-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 740px) {
+      body { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        padding: 14px;
+      }
+      .nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .main { padding: 18px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2.5"></rect>
+          <path d="M16 12h4"></path>
+          <circle cx="16" cy="12" r="1"></circle>
+        </svg>
+      </div>
+      <div class="brand-title">Student Expense<br />Manager</div>
+    </div>
+
+    <nav class="nav" id="sidebarNav">
+      <button class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-view="add">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>
+        <span>Add Expense</span>
+      </button>
+      <button class="nav-item" data-view="view">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+        <span>View Expenses</span>
+      </button>
+      <button class="nav-item" data-view="budget">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+        <span>Budget</span>
+      </button>
+      <button class="nav-item" data-view="reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        <span>Reports</span>
+      </button>
+      <button class="nav-item" data-view="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span>Profile</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      2026CSAE100 &middot; Bennett Univ.
+    </div>
+  </aside>
+
+  <!-- Main Area -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 class="page-title" id="pageTitle">Hello, Student!</h1>
+        <p class="page-subtitle" id="pageSubtitle">Here's a quick overview of your expenses.</p>
+      </div>
+      <div class="topbar-right">
+        <span class="date-badge" id="headerDate">Wed, 2 Oct 2026</span>
+        <div class="avatar" id="headerAvatar" title="View Profile">AS</div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: DASHBOARD (Screenshot 3) -->
+    <section class="view active" id="view-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon green">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
+          </div>
+          <div>
+            <div class="kpi-label">Total Income</div>
+            <div class="kpi-value" id="kpiIncome">₹ 12,000</div>
+            <div class="kpi-sub">This Month</div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon red">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>
+          </div>
+          <div>
+            <div class="kpi-label">Total Expenses</div>
+            <div class="kpi-value" id="kpiExpenses">₹ 8,450</div>
+            <div class="kpi-sub">This Month</div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+          </div>
+          <div>
+            <div class="kpi-label">Remaining Balance</div>
+            <div class="kpi-value" id="kpiBalance">₹ 3,550</div>
+            <div class="kpi-sub">This Month</div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon purple">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          </div>
+          <div>
+            <div class="kpi-label">Total Transactions</div>
+            <div class="kpi-value" id="kpiCount">24</div>
+            <div class="kpi-sub">This Month</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Expense Breakdown</h2>
+          </div>
+          <div class="donut-wrap">
+            <div class="donut-svg-box">
+              <svg id="donutSvg" viewBox="0 0 200 200" width="196" height="196"></svg>
+              <div class="donut-center">
+                <div class="donut-total" id="donutTotal">₹ 8,450</div>
+                <div class="donut-caption">Total Expenses</div>
+              </div>
+            </div>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Transactions</h2>
+            <button class="btn-link" id="viewAllBtn">View All</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th class="num">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="recentTxBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ADD EXPENSE (Screenshot 2) -->
+    <section class="view" id="view-add">
+      <div class="add-grid">
+        <div class="card">
+          <form id="addExpenseForm" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="inputDate">Date</label>
+                <input type="date" id="inputDate" value="2026-10-02" />
+              </div>
+              <div class="field">
+                <label for="inputDesc">Description</label>
+                <input type="text" id="inputDesc" placeholder="Lunch at Canteen" />
+              </div>
+              <div class="field">
+                <label for="inputAmount">Amount (₹)</label>
+                <input type="text" inputmode="decimal" id="inputAmount" placeholder="120" />
+              </div>
+              <div class="field">
+                <label for="inputCategory">Category</label>
+                <select id="inputCategory">
+                  <option value="Food">Food</option>
+                  <option value="Transport">Transport</option>
+                  <option value="Study">Study</option>
+                  <option value="Entertainment">Entertainment</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Others">Others</option>
+                  <option value="Income">Income (+)</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary">Add Expense</button>
+            <div class="alert" id="formAlert"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Expense Categories</h2>
+          </div>
+          <div class="cat-grid" id="categoryTiles">
+            <button type="button" class="cat-tile Food selected" data-cat="Food">
+              <div class="cat-tile-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>
+              </div>
+              <span>Food</span>
+            </button>
+
+            <button type="button" class="cat-tile Transport" data-cat="Transport">
+              <div class="cat-tile-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="14" rx="2"></rect><path d="M4 11h16"></path><path d="M8 17v2M16 17v2"></path><circle cx="8" cy="14" r="1"></circle><circle cx="16" cy="14" r="1"></circle></svg>
+              </div>
+              <span>Transport</span>
+            </button>
+
+            <button type="button" class="cat-tile Study" data-cat="Study">
+              <div class="cat-tile-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              </div>
+              <span>Study</span>
+            </button>
+
+            <button type="button" class="cat-tile Entertainment" data-cat="Entertainment">
+              <div class="cat-tile-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><line x1="15" y1="13" x2="15.01" y2="13"></line><line x1="18" y1="11" x2="18.01" y2="11"></line><rect x="2" y="6" width="20" height="12" rx="4"></rect></svg>
+              </div>
+              <span>Entertainment</span>
+            </button>
+
+            <button type="button" class="cat-tile Shopping" data-cat="Shopping">
+              <div class="cat-tile-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+              </div>
+              <span>Shopping</span>
+            </button>
+
+            <button type="button" class="cat-tile Others" data-cat="Others">
+              <div class="cat-tile-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+              </div>
+              <span>Others</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: VIEW EXPENSES -->
+    <section class="view" id="view-view">
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input type="text" id="filterSearch" placeholder="Search description..." />
+            <select id="filterCategory">
+              <option value="ALL">All Categories</option>
+              <option value="Food">Food</option>
+              <option value="Transport">Transport</option>
+              <option value="Study">Study</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Others">Others</option>
+              <option value="Income">Income</option>
+            </select>
+          </div>
+          <div class="toolbar-left">
+            <button class="btn-secondary" id="exportCsvBtn">Export CSV</button>
+            <button class="btn-primary" style="width:auto;padding:9px 14px;font-size:13px;" id="quickAddNavBtn">+ Add Expense</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Category</th>
+              <th class="num">Amount</th>
+              <th class="num">Action</th>
+            </tr>
+          </thead>
+          <tbody id="allTxBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 4: BUDGET -->
+    <section class="view" id="view-budget">
+      <div class="add-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Monthly Budget Status</h2>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;color:#475569;">
+            <span>Spent: <strong id="budgetSpent" style="color:var(--text);">₹ 8,450</strong></span>
+            <span>Budget: <strong id="budgetLimit" style="color:var(--text);">₹ 12,000</strong></span>
+          </div>
+          <div class="budget-progress-bar">
+            <div class="budget-progress-fill" id="budgetBarFill" style="width:70%;background:#2563eb;"></div>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted);" id="budgetPctText">70.4% of monthly budget used</div>
+          <div class="status-banner ok" id="budgetStatusBanner">Within budget; Remaining = Rs. 3550.00</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Update Monthly Budget</h2>
+          </div>
+          <form id="budgetForm" novalidate>
+            <div class="field" style="margin-bottom:14px;">
+              <label for="inputBudget">Monthly Budget (₹)</label>
+              <input type="text" inputmode="decimal" id="inputBudget" value="12000" />
+            </div>
+            <button type="submit" class="btn-primary">Save Budget</button>
+            <div class="alert" id="budgetAlert"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: REPORTS (Screenshot 1) -->
+    <section class="view" id="view-reports">
+      <div class="reports-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Monthly Expense Trend</h2>
+            <select class="select-pill" id="trendRange">
+              <option value="6">Last 6 Months</option>
+              <option value="3">Last 3 Months</option>
+            </select>
+          </div>
+          <div id="trendChartWrap" style="width:100%;overflow:hidden;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Category-wise Expenses</h2>
+          </div>
+          <div class="cat-bar-list" id="categoryBars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: PROFILE -->
+    <section class="view" id="view-profile">
+      <div class="add-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Student &amp; Project Details</h2>
+          </div>
+          <table>
+            <tbody>
+              <tr><td><strong>Student Name</strong></td><td id="profFullName">Student Name</td></tr>
+              <tr><td><strong>Enrollment Number</strong></td><td>—</td></tr>
+              <tr><td><strong>Batch / Section</strong></td><td>—</td></tr>
+              <tr><td><strong>Course</strong></td><td>Computational Thinking and Programming (2026CSAE100)</td></tr>
+              <tr><td><strong>University</strong></td><td>Bennett University (SCSET)</td></tr>
+              <tr><td><strong>Team Members</strong></td><td>Project Team</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Preferences &amp; Data</h2>
+          </div>
+          <form id="profileForm" style="margin-bottom:16px;">
+            <div class="field" style="margin-bottom:12px;">
+              <label for="inputStudentName">Dashboard Greeting Name</label>
+              <input type="text" id="inputStudentName" value="Student" />
+            </div>
+            <button type="submit" class="btn-primary">Update Name</button>
+          </form>
+          <button type="button" class="btn-secondary" id="resetDemoBtn" style="width:100%;">Reset to Report Demo Data</button>
+          <div class="alert" id="profileAlert"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CATEGORIES = [
+      { name: "Food", color: "#ef5350" },
+      { name: "Transport", color: "#42a5f5" },
+      { name: "Study", color: "#ffca28" },
+      { name: "Entertainment", color: "#ab47bc" },
+      { name: "Shopping", color: "#66bb6a" },
+      { name: "Others", color: "#9e9e9e" }
+    ];
+
+    const VIEW_META = {
+      dashboard: { title: (cfg) => `Hello, ${cfg.student_name}!`, subtitle: "Here's a quick overview of your expenses." },
+      add: { title: () => "Add New Expense", subtitle: "Record your daily expenses easily." },
+      view: { title: () => "View Expenses", subtitle: "Review, filter, and manage all saved records." },
+      budget: { title: () => "Budget Tracker", subtitle: "Compare your total spending with your budget." },
+      reports: { title: () => "Reports", subtitle: "View and analyze your expenses." },
+      profile: { title: () => "Profile", subtitle: "Student information and data controls." }
+    };
+
+    const DEMO_TRANSACTIONS = [
+      { id: 1, date: "2026-10-02", description: "Lunch at Canteen", category: "Food", amount: 120, type: "expense" },
+      { id: 2, date: "2026-10-01", description: "Metro Recharge", category: "Transport", amount: 300, type: "expense" },
+      { id: 3, date: "2026-09-30", description: "Stationery", category: "Study", amount: 450, type: "expense" },
+      { id: 4, date: "2026-09-29", description: "Received from Parents", category: "Income", amount: 5000, type: "income" },
+      { id: 5, date: "2026-09-28", description: "Movie with Friends", category: "Entertainment", amount: 500, type: "expense" },
+      { id: 6, date: "2026-09-25", description: "Mess & Snacks", category: "Food", amount: 640, type: "expense" },
+      { id: 7, date: "2026-09-24", description: "Hoodie & Essentials", category: "Shopping", amount: 400, type: "expense" },
+      { id: 8, date: "2026-09-22", description: "Auto & Cab Fare", category: "Transport", amount: 490, type: "expense" },
+      { id: 9, date: "2026-09-21", description: "Hostel Laundry", category: "Others", amount: 220, type: "expense" },
+      { id: 10, date: "2026-09-20", description: "Dinner with Friends", category: "Food", amount: 550, type: "expense" },
+      { id: 11, date: "2026-09-18", description: "Python Textbook", category: "Study", amount: 520, type: "expense" },
+      { id: 12, date: "2026-09-16", description: "Streaming Subscription", category: "Entertainment", amount: 260, type: "expense" },
+      { id: 13, date: "2026-09-15", description: "USB-C Cable", category: "Shopping", amount: 250, type: "expense" },
+      { id: 14, date: "2026-09-14", description: "Groceries & Fruits", category: "Food", amount: 600, type: "expense" },
+      { id: 15, date: "2026-09-12", description: "Bus Pass Renewal", category: "Transport", amount: 500, type: "expense" },
+      { id: 16, date: "2026-09-11", description: "Mobile Recharge", category: "Others", amount: 250, type: "expense" },
+      { id: 17, date: "2026-09-08", description: "Campus Cafe & Coffee", category: "Food", amount: 450, type: "expense" },
+      { id: 18, date: "2026-09-07", description: "Bowling Night", category: "Entertainment", amount: 250, type: "expense" },
+      { id: 19, date: "2026-09-06", description: "Lab Printouts & Binding", category: "Study", amount: 300, type: "expense" },
+      { id: 20, date: "2026-09-05", description: "Airport Shuttle", category: "Transport", amount: 400, type: "expense" },
+      { id: 21, date: "2026-09-04", description: "Water Bottle", category: "Shopping", amount: 200, type: "expense" },
+      { id: 22, date: "2026-09-03", description: "Weekly Tiffin", category: "Food", amount: 600, type: "expense" },
+      { id: 23, date: "2026-09-02", description: "Pharmacy & First Aid", category: "Others", amount: 200, type: "expense" },
+      { id: 24, date: "2026-09-01", description: "Monthly Allowance", category: "Income", amount: 7000, type: "income" }
+    ];
+
+    const DEFAULT_CONFIG = {
+      student_name: "Student",
+      full_name: "Student Name",
+      monthly_budget: 12000
+    };
+
+    let state = {
+      transactions: [],
+      config: { ...DEFAULT_CONFIG },
+      activeView: "dashboard",
+      backendAvailable: false
+    };
+
+    function formatINR(num) {
+      const n = Number(num) || 0;
+      const hasDecimals = Math.abs(n % 1) > 0.001;
+      return "₹ " + n.toLocaleString("en-IN", {
+        minimumFractionDigits: hasDecimals ? 2 : 0,
+        maximumFractionDigits: hasDecimals ? 2 : 0
+      });
+    }
+
+    function formatDisplayDate(iso) {
+      const parts = String(iso).split("-");
+      if (parts.length !== 3) return iso;
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const m = parseInt(parts[1], 10) - 1;
+      return `${parts[2]} ${months[m] || parts[1]} ${parts[0]}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function showAlert(elId, type, msg) {
+      const el = document.getElementById(elId);
+      el.className = `alert show ${type}`;
+      el.textContent = msg;
+    }
+
+    function saveLocal() {
+      localStorage.setItem("sem_transactions", JSON.stringify(state.transactions));
+      localStorage.setItem("sem_config", JSON.stringify(state.config));
+    }
+
+    async function loadState() {
+      try {
+        const res = await fetch("/api/state");
+        if (!res.ok) throw new Error("No backend");
+        const data = await res.json();
+        state.transactions = data.transactions || [];
+        state.config = { ...DEFAULT_CONFIG, ...(data.config || {}) };
+        state.backendAvailable = true;
+      } catch {
+        state.backendAvailable = false;
+        const savedTx = localStorage.getItem("sem_transactions");
+        const savedCfg = localStorage.getItem("sem_config");
+        state.transactions = savedTx ? JSON.parse(savedTx) : DEMO_TRANSACTIONS.map((t) => ({ ...t }));
+        state.config = savedCfg ? { ...DEFAULT_CONFIG, ...JSON.parse(savedCfg) } : { ...DEFAULT_CONFIG };
+      }
+      renderAll();
+    }
+
+    function computeMetrics() {
+      let totalIncome = 0;
+      let totalExpenses = 0;
+      const byCategory = {};
+      CATEGORIES.forEach((c) => { byCategory[c.name] = 0; });
+
+      for (const tx of state.transactions) {
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === "income") {
+          totalIncome += amt;
+        } else {
+          totalExpenses += amt;
+          if (byCategory[tx.category] !== undefined) {
+            byCategory[tx.category] += amt;
+          } else {
+            byCategory.Others += amt;
+          }
+        }
+      }
+
+      const remainingBalance = totalIncome - totalExpenses;
+      return {
+        totalIncome,
+        totalExpenses,
+        remainingBalance,
+        count: state.transactions.length,
+        byCategory
+      };
+    }
+
+    function setView(viewName) {
+      state.activeView = viewName;
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.getElementById(`view-${viewName}`).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+      const meta = VIEW_META[viewName] || VIEW_META.dashboard;
+      document.getElementById("pageTitle").textContent = meta.title(state.config);
+      document.getElementById("pageSubtitle").textContent = meta.subtitle;
+    }
+
+    function renderDonut(totalExpenses, byCategory) {
+      const svg = document.getElementById("donutSvg");
+      const legend = document.getElementById("donutLegend");
+      document.getElementById("donutTotal").textContent = formatINR(totalExpenses);
+
+      const cx = 100, cy = 100, r = 72, strokeWidth = 30;
+      const circumference = 2 * Math.PI * r;
+      let offset = 0;
+      let circles = "";
+
+      if (totalExpenses <= 0) {
+        circles = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="${strokeWidth}"></circle>`;
+      } else {
+        CATEGORIES.forEach((cat) => {
+          const val = byCategory[cat.name] || 0;
+          if (val <= 0) return;
+          const frac = val / totalExpenses;
+          const segLen = frac * circumference;
+          circles += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${cat.color}" stroke-width="${strokeWidth}" stroke-dasharray="${segLen} ${circumference - segLen}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"></circle>`;
+          offset += segLen;
+        });
+      }
+      svg.innerHTML = circles;
+
+      legend.innerHTML = CATEGORIES.map((cat) => {
+        const val = byCategory[cat.name] || 0;
+        const pct = totalExpenses > 0 ? Math.round((val / totalExpenses) * 100) : 0;
+        return `
+          <div class="legend-row">
+            <div class="legend-left">
+              <span class="legend-dot" style="background:${cat.color};"></span>
+              <span>${cat.name}</span>
+            </div>
+            <span class="legend-pct">${pct}%</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTrendChart(totalExpenses) {
+      const range = parseInt(document.getElementById("trendRange").value, 10) || 6;
+      const allMonths = [
+        { label: "May", value: 2100 },
+        { label: "Jun", value: 4450 },
+        { label: "Jul", value: 3150 },
+        { label: "Aug", value: 3900 },
+        { label: "Sep", value: 3600 },
+        { label: "Oct", value: Math.round(totalExpenses) }
+      ];
+      const data = allMonths.slice(-range);
+      const maxVal = Math.max(8000, ...data.map((d) => Math.ceil(d.value / 2000) * 2000));
+
+      const w = 520, h = 220;
+      const padL = 56, padR = 24, padT = 18, padB = 34;
+      const chartW = w - padL - padR;
+      const chartH = h - padT - padB;
+
+      const xFor = (i) => padL + (data.length === 1 ? chartW / 2 : (i / (data.length - 1)) * chartW);
+      const yFor = (val) => padT + chartH - (val / maxVal) * chartH;
+
+      let grid = "";
+      const ticks = 4;
+      for (let i = 0; i <= ticks; i++) {
+        const v = (maxVal / ticks) * i;
+        const y = yFor(v);
+        grid += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />`;
+        grid += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${formatINR(v)}</text>`;
+      }
+
+      const pts = data.map((d, i) => `${xFor(i)},${yFor(d.value)}`).join(" ");
+      const areaPts = `${xFor(0)},${padT + chartH} ${pts} ${xFor(data.length - 1)},${padT + chartH}`;
+
+      const dotsAndLabels = data.map((d, i) => {
+        const x = xFor(i);
+        const y = yFor(d.value);
+        return `
+          <circle cx="${x}" cy="${y}" r="4" fill="#3b82f6" stroke="#fff" stroke-width="2">
+            <title>${d.label}: ${formatINR(d.value)}</title>
+          </circle>
+          <text x="${x}" y="${h - 10}" text-anchor="middle" font-size="11.5" fill="#64748b">${d.label}</text>
+        `;
+      }).join("");
+
+      document.getElementById("trendChartWrap").innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;">
+          <defs>
+            <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          ${grid}
+          <polygon points="${areaPts}" fill="url(#trendGrad)" />
+          <polyline points="${pts}" fill="none" stroke="#3b82f6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+          ${dotsAndLabels}
+        </svg>
+      `;
+    }
+
+    function renderCategoryBars(totalExpenses, byCategory) {
+      const maxCat = Math.max(1, ...Object.values(byCategory));
+      document.getElementById("categoryBars").innerHTML = CATEGORIES.map((cat) => {
+        const val = byCategory[cat.name] || 0;
+        const pct = totalExpenses > 0 ? Math.round((val / totalExpenses) * 100) : 0;
+        const widthPct = Math.round((val / maxCat) * 100);
+        return `
+          <div class="cat-bar-row">
+            <span class="cat-bar-name">${cat.name}</span>
+            <span class="cat-bar-amt">${formatINR(val)}</span>
+            <div class="cat-bar-track">
+              <div class="cat-bar-fill" style="width:${widthPct}%;background:${cat.color};"></div>
+            </div>
+            <span class="cat-bar-pct">${pct}%</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTransactionsTables() {
+      const sorted = [...state.transactions].sort((a, b) => (b.date.localeCompare(a.date) || b.id - a.id));
+
+      // Recent 5 on Dashboard
+      const recent = sorted.slice(0, 5);
+      document.getElementById("recentTxBody").innerHTML = recent.map((tx) => {
+        const isInc = tx.type === "income";
+        return `
+          <tr>
+            <td>${formatDisplayDate(tx.date)}</td>
+            <td>${escapeHtml(tx.description)}</td>
+            <td><span class="pill pill-${escapeHtml(tx.category)}">${escapeHtml(tx.category)}</span></td>
+            <td class="num ${isInc ? "amt-income" : "amt-expense"}">${isInc ? "+ " : "- "}${formatINR(tx.amount)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // Filtered table on View Expenses
+      const q = document.getElementById("filterSearch").value.trim().toLowerCase();
+      const cat = document.getElementById("filterCategory").value;
+      const filtered = sorted.filter((tx) => {
+        if (cat !== "ALL" && tx.category !== cat) return false;
+        if (q && !tx.description.toLowerCase().includes(q) && !tx.category.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById("allTxBody").innerHTML = filtered.length
+        ? filtered.map((tx) => {
+            const isInc = tx.type === "income";
+            return `
+              <tr>
+                <td>${formatDisplayDate(tx.date)}</td>
+                <td>${escapeHtml(tx.description)}</td>
+                <td><span class="pill pill-${escapeHtml(tx.category)}">${escapeHtml(tx.category)}</span></td>
+                <td class="num ${isInc ? "amt-income" : "amt-expense"}">${isInc ? "+ " : "- "}${formatINR(tx.amount)}</td>
+                <td class="num"><button class="btn-danger-sm" data-del-id="${tx.id}">Delete</button></td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:24px;">No matching records found.</td></tr>`;
+    }
+
+    function renderBudget(totalExpenses) {
+      const limit = Number(state.config.monthly_budget) || 12000;
+      const remaining = limit - totalExpenses;
+      const pct = limit > 0 ? (totalExpenses / limit) * 100 : 0;
+
+      document.getElementById("budgetSpent").textContent = formatINR(totalExpenses);
+      document.getElementById("budgetLimit").textContent = formatINR(limit);
+      document.getElementById("inputBudget").value = limit;
+      document.getElementById("budgetPctText").textContent = `${pct.toFixed(1)}% of monthly budget used`;
+
+      const fill = document.getElementById("budgetBarFill");
+      fill.style.width = `${Math.min(100, pct)}%`;
+      fill.style.background = remaining >= 0 ? "#2563eb" : "#ef4444";
+
+      const banner = document.getElementById("budgetStatusBanner");
+      if (remaining >= 0) {
+        banner.className = "status-banner ok";
+        banner.textContent = `Within budget; Remaining = Rs. ${remaining.toFixed(2)}`;
+      } else {
+        banner.className = "status-banner over";
+        banner.textContent = `Over budget; Exceeded by = Rs. ${Math.abs(remaining).toFixed(2)}`;
+      }
+    }
+
+    function renderAll() {
+      const m = computeMetrics();
+      document.getElementById("kpiIncome").textContent = formatINR(m.totalIncome);
+      document.getElementById("kpiExpenses").textContent = formatINR(m.totalExpenses);
+      document.getElementById("kpiBalance").textContent = formatINR(m.remainingBalance);
+      document.getElementById("kpiCount").textContent = m.count;
+
+      document.getElementById("inputStudentName").value = state.config.student_name;
+      const initials = (state.config.student_name || "A").slice(0, 2).toUpperCase();
+      document.getElementById("headerAvatar").textContent = initials;
+
+      if (state.activeView === "dashboard") {
+        document.getElementById("pageTitle").textContent = VIEW_META.dashboard.title(state.config);
+      }
+
+      renderDonut(m.totalExpenses, m.byCategory);
+      renderTransactionsTables();
+      renderTrendChart(m.totalExpenses);
+      renderCategoryBars(m.totalExpenses, m.byCategory);
+      renderBudget(m.totalExpenses);
+    }
+
+    // Navigation
+    document.getElementById("sidebarNav").addEventListener("click", (e) => {
+      const btn = e.target.closest(".nav-item");
+      if (btn) setView(btn.dataset.view);
+    });
+    document.getElementById("viewAllBtn").addEventListener("click", () => setView("view"));
+    document.getElementById("quickAddNavBtn").addEventListener("click", () => setView("add"));
+    document.getElementById("headerAvatar").addEventListener("click", () => setView("profile"));
+
+    // Category tiles sync
+    document.getElementById("categoryTiles").addEventListener("click", (e) => {
+      const tile = e.target.closest(".cat-tile");
+      if (!tile) return;
+      const cat = tile.dataset.cat;
+      document.getElementById("inputCategory").value = cat;
+      document.querySelectorAll(".cat-tile").forEach((t) => t.classList.toggle("selected", t === tile));
+    });
+
+    document.getElementById("inputCategory").addEventListener("change", (e) => {
+      const cat = e.target.value;
+      document.querySelectorAll(".cat-tile").forEach((t) => t.classList.toggle("selected", t.dataset.cat === cat));
+    });
+
+    // Add Expense Form
+    document.getElementById("addExpenseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const date = document.getElementById("inputDate").value.trim();
+      const description = document.getElementById("inputDesc").value.trim();
+      const rawAmount = document.getElementById("inputAmount").value.trim();
+      const category = document.getElementById("inputCategory").value;
+      const type = category === "Income" ? "income" : "expense";
+
+      // Client-side validation matching Python project rules
+      const amount = Number(rawAmount);
+      if (!rawAmount || Number.isNaN(amount)) {
+        showAlert("formAlert", "error", "Invalid numeric input. Please enter a valid number.");
+        return;
+      }
+      if (amount <= 0) {
+        showAlert("formAlert", "error", "Invalid input: amount must be greater than 0.");
+        return;
+      }
+
+      const payload = { date, description: description || `${category} Expense`, category, amount, type };
+
+      if (state.backendAvailable) {
+        const res = await fetch("/api/transactions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert("formAlert", "error", data.error || "Failed to save expense.");
+          return;
+        }
+        state.transactions.unshift(data.transaction);
+      } else {
+        const nextId = Math.max(0, ...state.transactions.map((t) => t.id)) + 1;
+        state.transactions.unshift({ id: nextId, ...payload });
+        saveLocal();
+      }
+
+      document.getElementById("inputDesc").value = "";
+      document.getElementById("inputAmount").value = "";
+      showAlert("formAlert", "success", "Expense saved.");
+      renderAll();
+    });
+
+    // Delete transaction
+    document.getElementById("allTxBody").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-del-id]");
+      if (!btn) return;
+      const id = Number(btn.dataset.delId);
+      if (state.backendAvailable) {
+        await fetch(`/api/transactions/${id}`, { method: "DELETE" });
+      }
+      state.transactions = state.transactions.filter((t) => t.id !== id);
+      if (!state.backendAvailable) saveLocal();
+      renderAll();
+    });
+
+    // Filters & Trend range
+    document.getElementById("filterSearch").addEventListener("input", renderTransactionsTables);
+    document.getElementById("filterCategory").addEventListener("change", renderTransactionsTables);
+    document.getElementById("trendRange").addEventListener("change", () => renderTrendChart(computeMetrics().totalExpenses));
+
+    // Export CSV
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      if (state.backendAvailable) {
+        window.location.href = "/api/export.csv";
+        return;
+      }
+      const rows = [["id", "date", "description", "category", "amount", "type"]];
+      state.transactions.forEach((t) => {
+        rows.push([t.id, t.date, `"${String(t.description).replace(/"/g, '""')}"`, t.category, Number(t.amount).toFixed(2), t.type]);
+      });
+      const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "expenses.csv";
+      a.click();
+    });
+
+    // Budget Form
+    document.getElementById("budgetForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const raw = document.getElementById("inputBudget").value.trim();
+      const val = Number(raw);
+      if (!raw || Number.isNaN(val)) {
+        showAlert("budgetAlert", "error", "Invalid numeric input. Please enter a valid number.");
+        return;
+      }
+      if (val <= 0) {
+        showAlert("budgetAlert", "error", "Invalid input: amount must be greater than 0.");
+        return;
+      }
+      if (state.backendAvailable) {
+        const res = await fetch("/api/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ monthly_budget: val })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert("budgetAlert", "error", data.error || "Failed to update budget.");
+          return;
+        }
+        state.config = data.config;
+      } else {
+        state.config.monthly_budget = val;
+        saveLocal();
+      }
+      showAlert("budgetAlert", "success", "Budget updated.");
+      renderAll();
+    });
+
+    // Profile Form & Reset
+    document.getElementById("profileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("inputStudentName").value.trim();
+      if (!name) return;
+      if (state.backendAvailable) {
+        const res = await fetch("/api/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ student_name: name })
+        });
+        const data = await res.json();
+        if (res.ok) state.config = data.config;
+      } else {
+        state.config.student_name = name;
+        saveLocal();
+      }
+      showAlert("profileAlert", "success", "Name updated.");
+      renderAll();
+    });
+
+    document.getElementById("resetDemoBtn").addEventListener("click", async () => {
+      if (state.backendAvailable) {
+        const res = await fetch("/api/reset", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}"
+        });
+        const data = await res.json();
+        state.transactions = data.transactions;
+        state.config = data.config;
+      } else {
+        state.transactions = DEMO_TRANSACTIONS.map((t) => ({ ...t }));
+        state.config = { ...DEFAULT_CONFIG };
+        saveLocal();
+      }
+      showAlert("profileAlert", "success", "Reset to report demo data.");
+      renderAll();
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
+
